@@ -2451,22 +2451,22 @@ const exportReservationsToExcel = async () => {
             <div class="current-date"><span class="date-text">{{ formatDateJP(selectedDate) }}</span></div>
             <div class="mini-calendar-popup" @click.stop>
               <div class="calendar-nav">
-                <button type="button" class="calendar-nav-btn" title="前年" @click="changeCalendarYear(-1)">«</button>
-                <button type="button" class="calendar-nav-btn" title="前月" @click="changeCalendarMonth(-1)">‹</button>
+                <!-- <button type="button" class="calendar-nav-btn" title="前年" @click="changeCalendarYear(-1)">«</button> -->
+                <button type="button" class="calendar-nav-btn-month" title="前の月" @click="changeCalendarMonth(-1)">◀ 前月</button>
                 <span class="calendar-nav-label">{{ calendarViewLabel }}</span>
-                <button type="button" class="calendar-nav-btn" title="次月" @click="changeCalendarMonth(1)">›</button>
-                <button type="button" class="calendar-nav-btn" title="翌年" @click="changeCalendarYear(1)">»</button>
+                <button type="button" class="calendar-nav-btn-month" title="次の月" @click="changeCalendarMonth(1)">翌月 ▶</button>
+                <!-- <button type="button" class="calendar-nav-btn" title="翌年" @click="changeCalendarYear(1)">»</button> -->
               </div>
               <div class="calendar-grid">
                 <div class="day-label" v-for="d in ['日', '月', '火', '水', '木', '金', '土']" :key="d">{{ d }}</div>
                 <div v-for="(day, idx) in calendarDays" :key="idx" class="day-cell"
-                  :class="{ 'is-holiday': day.isHoliday, 'is-selected': day.isSelected, 'empty': !day.isCurrentMonth }"
-                  @click="selectCalendarDate(day)">{{ day.day }}</div>
+                :class="{ 'is-holiday': day.isHoliday, 'is-selected': day.isSelected, 'empty': !day.isCurrentMonth }"
+                @click="selectCalendarDate(day)">{{ day.day }}</div>
               </div>
             </div>
+            <button class="today-btn-cal" @click="selectedDate = new Date()">今日に戻る</button>
           </div>
           <button class="date-nav-btn" @click="changeDate(1)">翌日 ▶</button>
-          <button class="today-btn" @click="selectedDate = new Date()">今日</button>
         </div>
 
         <!-- 着信からの予約作成: 枠選択モードの案内（通常フロー内に配置し、overflowでクリップされないようにする） -->
@@ -3410,12 +3410,13 @@ const exportReservationsToExcel = async () => {
 }
 
 .current-date .date-text {
-  font-size: 1.1rem;
+  font-size: 1.3rem;
   font-weight: bold;
   color: #333;
 }
 
 .date-nav-btn,
+.today-btn-cal,
 .today-btn {
   padding: 0.3rem 0.8rem;
   font-size: 0.85rem;
@@ -3428,10 +3429,25 @@ const exportReservationsToExcel = async () => {
   border: 1px solid #ccc;
 }
 
+.date-nav-btn:hover {
+  background: #ffcfcf;
+}
+
 .today-btn {
   background: #34495e;
   color: white;
   border: none;
+}
+
+.today-btn-cal {
+  font-size: 0.8rem;
+  margin: 0 0 0.2rem;
+  padding: 0.1rem;
+  width: 100%;
+  background: #498859;
+  color: white;
+  border: none;
+  border: 1px solid #34495e;
 }
 
 .calendar-dropdown-wrapper {
@@ -3463,8 +3479,8 @@ const exportReservationsToExcel = async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2px;
-  margin-bottom: 6px;
+  gap: 4px; /* テキストボタンになるため、間隔を少し広げる */
+  margin-bottom: 8px;
 }
 
 .calendar-nav-btn {
@@ -3482,10 +3498,28 @@ const exportReservationsToExcel = async () => {
   background: #e0e0e0;
 }
 
+.calendar-nav-btn-month {
+  background: #f0f0f0;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;   /* テキスト量が増えるため、わずかに小さくしてバランスを取る */
+  line-height: 1.2;
+  padding: 5px 8px;     /* 左右の余白を広げてクリックしやすくする */
+  color: #333;
+  white-space: nowrap;  /* 「前月」「翌月」が改行されるのを防ぐ */
+  flex-shrink: 0;       /* 横幅が狭いときにボタンが潰れるのを防ぐ */
+  transition: background-color 0.15s ease; /* ホバー時の変化を滑らかに */
+}
+
+.calendar-nav-btn-month:hover {
+  background: #ffcfcf;
+}
+
 .calendar-nav-label {
   flex: 1;
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: bold;
   white-space: nowrap;
 }
